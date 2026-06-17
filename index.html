@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PassGuard // Premium Password Strength & Breach Analyzer</title>
+    <meta name="description" content="Audit your password security instantly. Compute Shannon entropy, estimate GPU cracking times, and securely verify breach status using HaveIBeenPwned range hashing.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow-secondary"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Pass<span>Guard</span></h1>
+                    <p class="tagline">Zero-Knowledge Password Threat Analyzer</p>
+                </div>
+            </div>
+            <div class="api-status-badge" id="api-status">
+                <span class="status-dot pulsing"></span>
+                <span class="status-label">HIBP API Linked</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT GRID -->
+        <main class="dashboard-grid">
+            
+            <!-- LEFT COLUMN: INPUT & METER -->
+            <section class="card main-analyzer-card">
+                <div class="card-header">
+                    <h2><i data-lucide="shield-alert"></i> Real-time Analyzer</h2>
+                    <p>Type a password to run security checks locally in your browser.</p>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <i data-lucide="key-round" class="input-prefix-icon"></i>
+                        <input 
+                            type="password" 
+                            id="password-input" 
+                            placeholder="Enter password to analyze..." 
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        <button type="button" id="toggle-password-btn" class="input-action-btn" title="Toggle visibility">
+                            <i data-lucide="eye"></i>
+                        </button>
+                        <button type="button" id="clear-password-btn" class="input-action-btn" title="Clear input">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC SEGMENTED METER -->
+                <div class="strength-meter-container">
+                    <div class="strength-labels">
+                        <span class="strength-label-text" id="strength-evaluation">No Password</span>
+                        <span class="strength-score" id="strength-percentage">0%</span>
+                    </div>
+                    <div class="meter-segments" id="meter-segments">
+                        <div class="segment"></div>
+                        <div class="segment"></div>
+                        <div class="segment"></div>
+                        <div class="segment"></div>
+                        <div class="segment"></div>
+                    </div>
+                </div>
+
+                <!-- BREACH ALARM BAR -->
+                <div class="breach-status-alert idly" id="breach-alert-box">
+                    <div class="alert-icon">
+                        <i data-lucide="alert-triangle" id="breach-icon"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4 id="breach-headline">Not Checked</h4>
+                        <p id="breach-desc">Enter a password to perform a secure zero-knowledge breach check.</p>
+                    </div>
+                    <div class="breach-loader hidden" id="breach-loader"></div>
+                </div>
+
+                <!-- QUICK METRICS -->
+                <div class="quick-metrics-row">
+                    <div class="metric-pill">
+                        <i data-lucide="fingerprint"></i>
+                        <div>
+                            <span class="metric-val" id="entropy-value">0 bits</span>
+                            <span class="metric-label">Entropy Score</span>
+                        </div>
+                    </div>
+                    <div class="metric-pill">
+                        <i data-lucide="clock"></i>
+                        <div>
+                            <span class="metric-val" id="quick-crack-time">Instant</span>
+                            <span class="metric-label">Est. Crack Time</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: ESTIMATED CRACK TIME & ATTACK VECTORS -->
+            <div class="details-column">
+                <!-- CRACK TIME ESTIMATES -->
+                <section class="card crack-estimates-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="cpu"></i> Estimated Time to Crack</h3>
+                        <p>Projected time for attackers to guess this password using different hardware rigs.</p>
+                    </div>
+                    <div class="crack-list">
+                        <div class="crack-item">
+                            <div class="crack-icon-wrapper consumer">
+                                <i data-lucide="laptop"></i>
+                            </div>
+                            <div class="crack-details">
+                                <h4>Consumer Desktop</h4>
+                                <p>Standard PC running hashcat (10M guesses/sec)</p>
+                            </div>
+                            <span class="crack-time-val" id="crack-time-consumer">Instant</span>
+                        </div>
+                        
+                        <div class="crack-item">
+                            <div class="crack-icon-wrapper GPU-rig">
+                                <i data-lucide="server"></i>
+                            </div>
+                            <div class="crack-details">
+                                <h4>Dedicated GPU Rig</h4>
+                                <p>8x RTX 4090 hashes audit (100B guesses/sec)</p>
+                            </div>
+                            <span class="crack-time-val" id="crack-time-gpu">Instant</span>
+                        </div>
+                        
+                        <div class="crack-item">
+                            <div class="crack-icon-wrapper supercomputer">
+                                <i data-lucide="network"></i>
+                            </div>
+                            <div class="crack-details">
+                                <h4>Government Supercomputer</h4>
+                                <p>Distributed high-performance cluster (10T guesses/sec)</p>
+                            </div>
+                            <span class="crack-time-val" id="crack-time-super">Instant</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VULNERABILITY & COMPLEXITY CHECKLIST -->
+                <section class="card checklist-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="list-checks"></i> Security Integrity Checks</h3>
+                    </div>
+                    <ul class="checklist-items">
+                        <li id="chk-length">
+                            <i data-lucide="circle-dashed" class="chk-icon"></i>
+                            <span>At least 12 characters (16+ recommended)</span>
+                        </li>
+                        <li id="chk-mix">
+                            <i data-lucide="circle-dashed" class="chk-icon"></i>
+                            <span>Mix of uppercase, lowercase, numbers, & symbols</span>
+                        </li>
+                        <li id="chk-pattern">
+                            <i data-lucide="circle-dashed" class="chk-icon"></i>
+                            <span>No obvious keyboard patterns or repetition</span>
+                        </li>
+                        <li id="chk-common">
+                            <i data-lucide="circle-dashed" class="chk-icon"></i>
+                            <span>Not on list of 100 most common passwords</span>
+                        </li>
+                        <li id="chk-breach">
+                            <i data-lucide="circle-dashed" class="chk-icon"></i>
+                            <span>No prior exposure found in known data breaches</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- FULL WIDTH / BOTTOM GRID: GENERATOR & SUGGESTIONS -->
+            <section class="card generator-card">
+                <div class="card-header">
+                    <h2><i data-lucide="dices"></i> Secure Key & Passphrase Generator</h2>
+                    <p>Create cryptographically secure credentials locally on your system.</p>
+                </div>
+
+                <div class="generator-tabs">
+                    <button class="tab-btn active" id="tab-pass">Random Password</button>
+                    <button class="tab-btn" id="tab-phrase">Memorable Passphrase</button>
+                </div>
+
+                <div class="generator-body">
+                    <div class="generator-output-container">
+                        <div class="generated-wrapper">
+                            <span class="generated-text placeholder" id="generated-output">Click Generate</span>
+                            <button type="button" id="copy-btn" class="copy-btn" title="Copy to clipboard">
+                                <i data-lucide="copy"></i>
+                                <span class="tooltip" id="copy-tooltip">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="generator-controls">
+                        <!-- Password controls -->
+                        <div class="control-group" id="pass-controls">
+                            <div class="slider-wrapper">
+                                <label for="gen-length">Length: <span id="length-val">16</span> chars</label>
+                                <input type="range" id="gen-length" min="8" max="64" value="16" class="custom-slider">
+                            </div>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-upper" checked>
+                                    <span class="checkmark"></span>
+                                    Uppercase (A-Z)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-lower" checked>
+                                    <span class="checkmark"></span>
+                                    Lowercase (a-z)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-num" checked>
+                                    <span class="checkmark"></span>
+                                    Numbers (0-9)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-sym" checked>
+                                    <span class="checkmark"></span>
+                                    Symbols (!@#$)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Passphrase controls -->
+                        <div class="control-group hidden" id="phrase-controls">
+                            <div class="slider-wrapper">
+                                <label for="gen-words">Words: <span id="words-val">4</span> words</label>
+                                <input type="range" id="gen-words" min="3" max="8" value="4" class="custom-slider">
+                            </div>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-word-sep" checked>
+                                    <span class="checkmark"></span>
+                                    Use Hyphen Separators
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-word-cap">
+                                    <span class="checkmark"></span>
+                                    Capitalize Words
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="gen-word-num">
+                                    <span class="checkmark"></span>
+                                    Append Random Number
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" id="generate-btn">
+                        <i data-lucide="sparkles"></i> Generate Credential
+                    </button>
+                </div>
+            </section>
+
+            <!-- ADVICE PANEL -->
+            <section class="card advice-card">
+                <div class="card-header">
+                    <h3><i data-lucide="shield-question"></i> Security Recommendations</h3>
+                </div>
+                <div class="advice-content" id="advice-content">
+                    <div class="advice-initial">
+                        <i data-lucide="info" class="info-icon"></i>
+                        <p>Analyze a password or generate one to see custom security advice and threat mitigations.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>PassGuard processes all analysis and generation client-side. No passwords are ever stored or sent across the network in plaintext. Secure breach query implemented using WebCrypto SHA-1 hashing & k-Anonymity queries.</p>
+            <p>&copy; 2026 PassGuard security sandbox.</p>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
